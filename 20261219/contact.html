@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ติดต่อ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html" >ประวัติส่วนตัว</a>
+    <a href="contact.html" aria-current="page">ติดต่อ</a>
+    <a href="From.html" >ร้านของฉัน</a>
+  </nav>
+  <main>
+    <h1>ติดต่อฉัน</h1>
+    <p>กรุณากรอกข้อมูลให้ครบทุกช่อง</p>
+
+    <form id="contactForm" novalidate>
+      <label for="name">ชื่อ-นามสกุล</label>
+      <input id="name" type="text">
+      <small></small>
+
+      <label for="email">อีเมล</label>
+      <input id="email" type="email">
+      <small></small>
+
+      <label for="phone">เบอร์โทรศัพท์</label>
+      <input id="phone" type="tel" placeholder="0812345678">
+      <small></small>
+
+      <label for="subject">หัวข้อ</label>
+      <input id="subject" type="text">
+      <small></small>
+
+      <label for="message">ข้อความ</label>
+      <textarea id="message" rows="5"></textarea>
+      <small></small>
+
+      <button class="button" type="submit">ส่งข้อความ</button>
+    </form>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
