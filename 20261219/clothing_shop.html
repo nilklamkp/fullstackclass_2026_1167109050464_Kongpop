@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pink Wear | ร้านเสื้อผ้า</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Prompt',sans-serif;background:#fff8fa}
+  h1,h2,h3,.accent{color:#8a2450}
+  .hero{background:linear-gradient(120deg,#fde0ea,#f7b6cc);border-radius:1rem}
+  .hero svg{width:100px;height:100px}
+  .btn-pink{background:#d6487e;color:#fff}
+  .btn-pink:hover,.btn-pink:focus-visible{background:#b83467;color:#fff}
+  .card{border:0;box-shadow:0 4px 14px rgba(138,36,80,.1)}
+  .pic{background:#fdeef3;height:160px;display:flex;align-items:center;justify-content:center}
+  .pic svg{width:120px;height:120px}
+  .pic img{width:100%;height:100%;object-fit:cover}
+  @media(min-width:992px){.cart{position:sticky;top:1rem}}
+</style>
+</head>
+<body>
+<div class="container py-4">
+
+  <header class="hero p-4 p-md-5 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h1 class="fw-bold">FASHION CLOTHING</h1>
+      <p style="color:#8a2450">เสื้อผ้าแฟชั่นคุณภาพดีและหลากหลาย</p>
+      <a href="#shop" class="btn btn-pink">Shop Now</a>
+    </div>
+    <div id="heroArt" class="d-flex gap-2 flex-wrap"></div>
+  </header>
+
+  <div class="row g-4" id="shop">
+    <main class="col-lg-8">
+      <div class="card p-3 mb-3">
+        <div class="row g-2">
+          <div class="col-sm-6"><input id="search" class="form-control" placeholder="ค้นหาสินค้า..." aria-label="ค้นหาสินค้า"></div>
+          <div class="col-sm-6"><select id="filter" class="form-select" aria-label="ประเภทสินค้า"></select></div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold m-0">Our Products</h2>
+        <button class="btn btn-pink" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus"></i> Add Product</button>
+      </div>
+      <div class="row g-3" id="products"></div>
+    </main>
+
+    <aside class="col-lg-4">
+      <div class="card p-3 cart">
+        <h2 class="h5 fw-bold d-flex justify-content-between">
+          <span><i class="bi bi-cart3"></i> Shopping Cart</span><span class="badge btn-pink" id="count">0</span>
+        </h2>
+        <div id="cart"></div>
+        <div class="d-flex justify-content-between fw-bold fs-5 my-3">
+          <span>Total</span><span class="accent" id="total"></span>
+        </div>
+        <button class="btn btn-pink w-100" id="checkout">Checkout</button>
+        <div id="msg" class="small text-success mt-2" role="status"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="addForm">
+      <div class="modal-header">
+        <h3 class="modal-title h5" id="addTitle">เพิ่มสินค้า</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="name">ชื่อสินค้า</label>
+        <input class="form-control mb-3" id="name" required pattern=".*\S.*">
+        <label class="form-label" for="category">ประเภทสินค้า</label>
+        <select class="form-select mb-3" id="category" required></select>
+        <label class="form-label" for="price">ราคา (บาท)</label>
+        <input type="number" class="form-control mb-3" id="price" min="1" step="0.01" required>
+        <label class="form-label" for="image">ลิงก์รูปภาพ (ไม่บังคับ)</label>
+        <input type="url" class="form-control" id="image">
+      </div>
+      <div class="modal-footer"><button class="btn btn-pink">บันทึกสินค้า</button></div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const categories = ['เสื้อ','กางเกง','ชุดเดรส','เสื้อคลุม'];
+// รูปวาดเสื้อผ้าแบบ SVG ตามประเภทสินค้า
+const shapes = {
+  'เสื้อ':'M35 15L10 30l10 20 10-5v40h40V45l10 5 10-20-25-15Q50 30 35 15Z',
+  'กางเกง':'M28 12h44l7 76H58L50 40l-8 48H21Z',
+  'ชุดเดรส':'M37 10h7q6 10 12 0h7l-4 28 21 50H20l21-50Z',
+  'เสื้อคลุม':'M33 12L18 22 8 75l14 3 6-35v45h20V35l-9-23ZM67 12l15 10 10 53-14 3-6-35v45H52V35l9-23Z'
+};
+const art = (cat,color) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${shapes[cat]}" fill="${color}"/></svg>`;
+
+// ใส่ลิงก์รูปสินค้า
+const products = [
+  {name:'เสื้อยืดคอกลม',category:'เสื้อ',price:250,color:'#d6487e', image:'https://medias.watsons.co.th/publishing/WTCTH-307243-side-zoom.jpg?version=1713551351'},
+  {name:'เสื้อเชิ้ตแขนสั้น',category:'เสื้อ',price:390,color:'#6fa8c9', image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCWW5FICmUck4X0vaEP3dDszvpWZ1wlPCmkg_ZvbSYF4vlSRq0RF2ggOG-&s=10'},
+  {name:'กางเกงยีนส์',category:'กางเกง',price:790,color:'#46689c', image:'https://d29c1z66frfv6c.cloudfront.net/pub/media/catalog/product/large/ba367ac14a265bcbf5b7f895836248169aa17d7d_xxl-1.jpg'},
+  {name:'กางเกงสแลค',category:'กางเกง',price:590,color:'#55515e', image:'https://st.bigc-cs.com/cdn-cgi/image/format=webp,quality=90/public/media/catalog/product/41/20/2000007844841/2000007844841_1-20230810215855-.jpg'},
+  {name:'เดรสลายเรียบ',category:'ชุดเดรส',price:690,color:'#e58aab', image:'https://sc04.alicdn.com/kf/H9ee12fa34db34626930df115e62f75feH.jpg'},
+  {name:'แจ็คเก็ตกันลม',category:'เสื้อคลุม',price:990,color:'#5f9c86', image:'https://media.lotsthailand.com/media/catalog/product/cache/e8f0cefff9f026cc0879ddcb20b4f989/n/f/nf0a8g7gjk3-1_1.jpg'}
+];
+const cart = new Map(); // สินค้า -> จำนวน
+
+const baht = n => n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' THB';
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  e.className = cls || '';
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+function button(cls, text, onClick, label){
+  const b = el('button', cls, text);
+  b.type = 'button';
+  b.onclick = onClick;
+  if(label) b.setAttribute('aria-label', label);
+  return b;
+}
+
+// ข้อ 1: ตัวกรองประเภทสินค้า (ใช้ร่วมกับช่องค้นหา)
+function renderProducts(){
+  const q = $('search').value.trim().toLowerCase(), cat = $('filter').value;
+  const list = products.filter(p => (!cat || p.category === cat) && p.name.toLowerCase().includes(q));
+  $('products').replaceChildren(...list.map(p => {
+    const col = el('div','col-sm-6 col-md-4'), card = el('div','card h-100 overflow-hidden');
+    const pic = el('div','pic'), body = el('div','card-body d-flex flex-column');
+    if(p.image){
+      const img = el('img'); img.src = p.image; img.alt = p.name;
+      img.onerror = () => pic.innerHTML = art(p.category,p.color);
+      pic.append(img);
+    } else pic.innerHTML = art(p.category,p.color);
+    body.append(
+      el('h3','h6 fw-bold',p.name),
+      el('div','small text-secondary',p.category),
+      el('div','fw-bold accent my-2',baht(p.price)),
+      // ข้อ 3: ปุ่ม Add to cart
+      button('btn btn-pink btn-sm mt-auto','Add to cart',() => change(p,1))
+    );
+    card.append(pic,body); col.append(card);
+    return col;
+  }));
+  if(!list.length) $('products').append(el('p','text-secondary','ไม่พบสินค้า ลองเปลี่ยนคำค้นหาหรือประเภทสินค้า'));
+}
+
+function change(p, step){
+  const qty = (cart.get(p) || 0) + step;
+  qty > 0 ? cart.set(p,qty) : cart.delete(p);
+  $('msg').textContent = '';
+  renderCart();
+}
+
+// ข้อ 4: แสดงราคารวมสินค้าใน Cart
+function renderCart(){
+  let count = 0, total = 0;
+  const rows = [...cart].map(([p,qty]) => {
+    count += qty; total += p.price * qty;
+    const row = el('div','border-bottom py-2'), line = el('div','d-flex align-items-center gap-2');
+    line.append(
+      el('span','small me-auto',baht(p.price * qty)),
+      button('btn btn-outline-secondary btn-sm','−',() => change(p,-1),'ลดจำนวน'),
+      el('span','',qty),
+      button('btn btn-outline-secondary btn-sm','+',() => change(p,1),'เพิ่มจำนวน'),
+      button('btn btn-sm text-danger bi bi-trash','',() => change(p,-qty),'ลบสินค้า')
+    );
+    row.append(el('div','fw-semibold',p.name), line);
+    return row;
+  });
+  $('cart').replaceChildren(...rows);
+  if(!rows.length) $('cart').append(el('p','text-secondary small','ยังไม่มีสินค้าในตะกร้า'));
+  $('count').textContent = count;
+  $('total').textContent = baht(total);
+  $('checkout').disabled = !count;
+}
+
+$('filter').add(new Option('All Categories',''));
+categories.forEach(c => { $('filter').add(new Option(c)); $('category').add(new Option(c)); });
+$('heroArt').innerHTML = art('เสื้อ','#fff') + art('ชุดเดรส','#b83467') + art('กางเกง','#8a2450');
+$('search').oninput = $('filter').onchange = renderProducts;
+
+// ข้อ 2: ฟอร์มเพิ่มสินค้าพร้อมช่องราคา
+$('addForm').onsubmit = e => {
+  e.preventDefault();
+  products.push({name:$('name').value.trim(), category:$('category').value,
+    price:Number($('price').value), image:$('image').value, color:'#d6487e'});
+  e.target.reset();
+  bootstrap.Modal.getInstance($('addModal')).hide();
+  $('search').value = ''; $('filter').value = '';
+  renderProducts();
+};
+$('checkout').onclick = () => {
+  const paid = $('total').textContent;
+  cart.clear(); renderCart();
+  $('msg').textContent = 'สั่งซื้อเรียบร้อย ยอดรวม ' + paid;
+};
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
